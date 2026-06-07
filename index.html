@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كنترول الكنيسة - نظام إدارة الأصول والإعارات</title>
+    <meta name="description" content="نظام متكامل لإدارة أجهزة ومعدات غرفة الكنترول - الأصول والإعارات والصيانة">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts - Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Tajawal', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        primary: { DEFAULT: '#4f46e5', light: '#6366f1', dark: '#3730a3' },
+                        gold: { DEFAULT: '#c9a03d', light: '#e8c55a', dark: '#a07828' },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+
+        /* ===== Animations ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+        }
+
+        @keyframes spin-slow {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes bounce-in {
+            0% {
+                transform: scale(0);
+            }
+
+            60% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.3s ease-out both;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.4s ease-out both;
+        }
+
+        .animate-count {
+            animation: countUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        /* ===== Login Screen ===== */
+        .login-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #4f46e5 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 32px 64px rgba(79, 70, 229, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.3);
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(79, 70, 229, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .demo-badge {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid #f59e0b;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar-btn {
+            color: rgba(199, 210, 254, 0.8);
+            transition: all 0.25s ease;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .sidebar-btn:hover::before {
+            opacity: 1;
+        }
+
+        .sidebar-btn:hover {
+            color: white;
+            transform: translateX(-4px);
+        }
+
+        .sidebar-btn.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.5);
+        }
+
+        .sidebar-btn.active::before {
+            opacity: 0;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        /* ===== Stat Cards ===== */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card .icon-ring {
+            position: relative;
+        }
+
+        .stat-card .icon-ring::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: inherit;
+            opacity: 0.3;
+            animation: pulse-ring 2s infinite;
+        }
+
+        /* ===== Tables ===== */
+        .table-row {
+            transition: all 0.2s ease;
+        }
+
+        .table-row:hover {
+            background: #f8faff;
+            transform: translateX(-2px);
+        }
+
+        /* ===== Buttons ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #c9a03d, #e8c55a);
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(201, 160, 61, 0.3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(201, 160, 61, 0.4);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-orange:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-red:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            background: rgba(15, 10, 50, 0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-card {
+            animation: bounce-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-card::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        /* ===== Form Inputs ===== */
+        .form-input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            background: #f8faff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        /* ===== Status Badges ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-borrowed {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-maintenance {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .badge-damaged {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-active {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .badge-returned {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-pending {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .badge-fixed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* ===== Toast Notifications ===== */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 260px;
+            max-width: 340px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            animation: toastIn 0.4s ease both;
+        }
+
+        .toast.success {
+            background: #ecfdf5;
+            color: #065f46;
+            border-right: 4px solid #10b981;
+        }
+
+        .toast.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border-right: 4px solid #ef4444;
+        }
+
+        .toast.warning {
+            background: #fffbeb;
+            color: #92400e;
+            border-right: 4px solid #f59e0b;
+        }
+
+        .toast.info {
+            background: #eff6ff;
+            color: #1e40af;
+            border-right: 4px solid #3b82f6;
+        }
+
+        .toast.hide {
+            animation: toastOut 0.3s ease both;
+        }
+
+        /* ===== Loading Spinner ===== */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin-slow 0.8s linear infinite;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            background: linear-gradient(135deg, #f8faff 0%, #f1f5f9 100%);
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ===== Card ===== */
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        /* ===== Section Header ===== */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e1b4b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #4f46e5;
+        }
+
+        /* ===== Checkbox in Loan Modal ===== */
+        .asset-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .asset-checkbox-item:hover {
+            background: #f0f4ff;
+        }
+
+        .asset-checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4f46e5;
+            cursor: pointer;
+        }
+
+        /* ===== Activity Feed ===== */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .activity-item:hover {
+            background: #f8faff;
+        }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        /* ===== Confirmation Dialog ===== */
+        #confirmDialog .confirm-card {
+            animation: bounce-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        /* ===== Mobile ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .stat-card {
+                border-radius: 14px;
+            }
+
+            #toastContainer {
+                bottom: 16px;
+                left: 16px;
+                right: 16px;
+            }
+
+            .toast {
+                min-width: unset;
+                max-width: 100%;
+            }
+        }
+
+        /* ===== Golden accent decorations ===== */
+        .gold-accent {
+            background: linear-gradient(135deg, #c9a03d, #e8c55a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .border-gold {
+            border-color: #c9a03d;
+        }
+
+        /* Logo pulse */
+        .logo-icon {
+            background: linear-gradient(135deg, #c9a03d, #e8c55a);
+            box-shadow: 0 0 0 0 rgba(201, 160, 61, 0.4);
+            animation: logo-pulse 3s infinite;
+        }
+
+        @keyframes logo-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(201, 160, 61, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 12px rgba(201, 160, 61, 0);
+            }
+        }
+
+        /* Tab indicator */
+        .tab-indicator {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 32px;
+            background: white;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .sidebar-btn.active .tab-indicator {
+            display: block;
+        }
+
+        /* Stagger animation for table rows */
+        .table-row:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .table-row:nth-child(2) {
+            animation-delay: 0.10s;
+        }
+
+        .table-row:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+
+        .table-row:nth-child(4) {
+            animation-delay: 0.20s;
+        }
+
+        .table-row:nth-child(5) {
+            animation-delay: 0.25s;
+        }
+
+        .table-row:nth-child(6) {
+            animation-delay: 0.30s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===================== TOAST CONTAINER ===================== -->
+    <div id="toastContainer"></div>
+
+    <!-- ===================== CONFIRM DIALOG ===================== -->
+    <div id="confirmDialog" class="fixed inset-0 modal-overlay z-[9998] hidden items-center justify-center p-4">
+        <div class="confirm-card bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+            <div class="text-center mb-5">
+                <div class="w-16 h-16 rounded-full bg-rose-50 flex items-center justify-center mx-auto mb-4">
+                    <i id="confirmIcon" class="fa-solid fa-triangle-exclamation text-rose-500 text-2xl"></i>
+                </div>
+                <h3 id="confirmTitle" class="text-lg font-bold text-slate-800 mb-2">تأكيد العملية</h3>
+                <p id="confirmMessage" class="text-slate-500 text-sm"></p>
+            </div>
+            <div class="flex gap-3">
+                <button id="confirmYes" class="flex-1 btn-red py-2.5 rounded-xl font-bold text-sm">
+                    <i class="fa-solid fa-check ml-1"></i> تأكيد
+                </button>
+                <button onclick="closeConfirm()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-sm transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== LOGIN SCREEN ===================== -->
+    <div id="loginScreen" class="login-bg min-h-screen flex items-center justify-center p-4 relative">
+        <!-- Particles -->
+        <div class="particles" id="particles"></div>
+
+        <div class="login-card rounded-3xl p-8 max-w-md w-full relative z-10 animate-fade-in">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="logo-icon inline-flex items-center justify-center w-24 h-24 rounded-2xl mb-5">
+                    <i class="fa-solid fa-church text-white text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-black text-slate-800 mb-1">كنيسة القديسين</h1>
+                <p class="text-slate-500 text-sm">نظام إدارة غرفة الكنترول والبث المباشر</p>
+                <div class="flex items-center justify-center gap-2 mt-3">
+                    <div class="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-300"></div>
+                    <i class="fa-solid fa-cross text-yellow-500 text-xs"></i>
+                    <div class="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-300"></div>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        <i class="fa-solid fa-envelope text-primary ml-1"></i> البريد الإلكتروني
+                    </label>
+                    <input type="email" id="loginEmail" required autocomplete="email" value="super@church.com"
+                        placeholder="admin@church.com"
+                        class="login-input w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-slate-800 font-medium transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        <i class="fa-solid fa-lock text-primary ml-1"></i> كلمة المرور
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            value="Super@123" placeholder="••••••••"
+                            class="login-input w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-slate-800 font-medium transition">
+                        <button type="button" onclick="togglePassword()"
+                            class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginError"
+                    class="hidden bg-rose-50 border border-rose-200 text-rose-600 rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="loginErrorText"></span>
+                </div>
+
+                <button type="submit" id="loginBtn"
+                    class="login-btn w-full text-white font-bold py-3.5 rounded-xl text-base flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span id="loginBtnText">دخول آمن للنظام</span>
+                </button>
+            </form>
+
+            <!-- Demo Info -->
+            <div class="demo-badge rounded-xl p-4 mt-5">
+                <p class="text-amber-800 text-xs font-bold text-center mb-2">
+                    <i class="fa-solid fa-star text-amber-500 ml-1"></i> حساب تجريبي للاستعراض
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-white/70 rounded-lg p-2 text-center">
+                        <p class="text-slate-500">البريد</p>
+                        <p class="font-bold text-slate-700">super@church.com</p>
+                    </div>
+                    <div class="bg-white/70 rounded-lg p-2 text-center">
+                        <p class="text-slate-500">كلمة المرور</p>
+                        <p class="font-bold text-slate-700">Super@123</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-xs text-slate-400 mt-4">
+                <i class="fa-solid fa-shield-halved text-green-500 ml-1"></i>
+                نظام آمن — لا تُحفظ بيانات على الخوادم الخارجية
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================== MAIN APPLICATION ===================== -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="header sticky top-0 z-30 h-16 flex items-center px-5 border-b border-slate-100">
+            <div class="flex items-center gap-3 flex-1">
+                <!-- Mobile menu toggle -->
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-600 hover:text-primary transition p-2">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="logo-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-cross text-white text-base"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-slate-800 text-base leading-tight">كنترول الكنيسة</h1>
+                    <p class="text-[10px] text-slate-400 leading-none">نظام إدارة الأصول والإعارات</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p id="headerUserName" class="text-sm font-bold text-slate-800"></p>
+                    <p id="headerUserRole" class="text-xs text-slate-400"></p>
+                </div>
+                <div id="headerAvatar"
+                    class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-indigo-400 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                </div>
+                <button onclick="logout()"
+                    class="hidden sm:flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
+                </button>
+                <button onclick="logout()" class="sm:hidden text-rose-500 p-2 hover:bg-rose-50 rounded-lg transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Layout -->
+        <div class="flex">
+            <!-- Sidebar Overlay (mobile) -->
+            <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/50 z-20 lg:hidden" onclick="toggleSidebar()">
+            </div>
+
+            <!-- Sidebar -->
+            <aside id="sidebar"
+                class="sidebar fixed lg:sticky top-16 z-20 w-64 transition-transform duration-300 -translate-x-full lg:translate-x-0 h-[calc(100vh-64px)] overflow-y-auto flex-shrink-0">
+                <nav class="p-4 space-y-1.5">
+                    <!-- User info in sidebar -->
+                    <div class="mb-5 p-4 rounded-2xl bg-white/10 text-center">
+                        <div id="sidebarAvatar"
+                            class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-gold to-yellow-400 flex items-center justify-center text-white font-black text-xl mx-auto mb-2">
+                        </div>
+                        <p id="sidebarUserName" class="text-white font-bold text-sm"></p>
+                        <p id="sidebarUserRole" class="text-indigo-300 text-xs mt-0.5"></p>
+                    </div>
+
+                    <p class="text-indigo-400 text-xs font-bold px-3 mb-2 uppercase tracking-wider">القائمة الرئيسية</p>
+
+                    <button id="btn-dashboard" onclick="showTab('dashboard')"
+                        class="sidebar-btn w-full text-right px-4 py-3 flex items-center gap-3 relative">
+                        <div class="tab-indicator"></div>
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span class="font-semibold text-sm">لوحة التحكم</span>
+                        <span id="badge-dashboard" class="mr-auto"></span>
+                    </button>
+
+                    <button id="btn-assets" onclick="showTab('assets')"
+                        class="sidebar-btn w-full text-right px-4 py-3 flex items-center gap-3 relative">
+                        <div class="tab-indicator"></div>
+                        <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+                        <span class="font-semibold text-sm">إدارة الأجهزة</span>
+                        <span id="badge-assets"
+                            class="mr-auto bg-indigo-500 text-white text-xs rounded-full px-2 py-0.5 hidden"></span>
+                    </button>
+
+                    <button id="btn-servants" onclick="showTab('servants')"
+                        class="sidebar-btn w-full text-right px-4 py-3 flex items-center gap-3 relative">
+                        <div class="tab-indicator"></div>
+                        <i class="fa-solid fa-users w-5 text-center"></i>
+                        <span class="font-semibold text-sm">إدارة الخدام</span>
+                        <span id="badge-servants"
+                            class="mr-auto bg-emerald-500 text-white text-xs rounded-full px-2 py-0.5 hidden"></span>
+                    </button>
+
+                    <button id="btn-loans" onclick="showTab('loans')"
+                        class="sidebar-btn w-full text-right px-4 py-3 flex items-center gap-3 relative">
+                        <div class="tab-indicator"></div>
+                        <i class="fa-solid fa-handshake w-5 text-center"></i>
+                        <span class="font-semibold text-sm">الإعارات</span>
+                        <span id="badge-loans"
+                            class="mr-auto bg-amber-500 text-white text-xs rounded-full px-2 py-0.5 hidden"></span>
+                    </button>
+
+                    <button id="btn-maintenance" onclick="showTab('maintenance')"
+                        class="sidebar-btn w-full text-right px-4 py-3 flex items-center gap-3 relative">
+                        <div class="tab-indicator"></div>
+                        <i class="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
+                        <span class="font-semibold text-sm">الصيانة</span>
+                        <span id="badge-maintenance"
+                            class="mr-auto bg-orange-500 text-white text-xs rounded-full px-2 py-0.5 hidden"></span>
+                    </button>
+
+                    <div class="mt-6 pt-4 border-t border-white/10">
+                        <p class="text-indigo-400 text-xs font-bold px-3 mb-2 uppercase tracking-wider">النظام</p>
+                        <div class="px-3 py-2 rounded-xl bg-white/5">
+                            <div class="flex items-center gap-2 text-emerald-400 text-xs font-semibold">
+                                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                                نظام يعمل (وضع محلي)
+                            </div>
+                            <p class="text-indigo-400 text-[10px] mt-1">localStorage · بدون اتصال</p>
+                        </div>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content flex-1 p-5 lg:p-6 min-w-0 lg:mr-0" style="margin-right: 0;">
+
+                <!-- ========== DASHBOARD TAB ========== -->
+                <div id="dashboardTab" class="hidden space-y-6 animate-fade-in">
+                    <!-- Welcome -->
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800">
+                                <span class="gold-accent">مرحباً،</span>
+                                <span id="dashWelcomeName"></span> 👋
+                            </h2>
+                            <p class="text-slate-500 text-sm mt-1" id="dashDate"></p>
+                        </div>
+                        <div
+                            class="flex items-center gap-2 bg-white rounded-xl px-4 py-2 shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-rotate text-primary text-sm"></i>
+                            <span class="text-xs text-slate-500 font-semibold">آخر تحديث: <span
+                                    id="lastUpdate"></span></span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                        <div class="stat-card p-5 shadow-sm border border-slate-100 col-span-1">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-slate-400 text-xs font-semibold">إجمالي الأجهزة</p>
+                                    <h3 id="statTotal" class="text-4xl font-black text-slate-800 mt-1 animate-count">0
+                                    </h3>
+                                </div>
+                                <div
+                                    class="icon-ring w-11 h-11 rounded-2xl bg-indigo-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-server text-primary text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 rounded-full bg-indigo-100">
+                                <div id="barTotal" class="h-1 rounded-full bg-primary transition-all duration-1000"
+                                    style="width:100%"></div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card p-5 shadow-sm border border-slate-100 col-span-1">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-slate-400 text-xs font-semibold">متاحة</p>
+                                    <h3 id="statAvailable"
+                                        class="text-4xl font-black text-emerald-600 mt-1 animate-count">0</h3>
+                                </div>
+                                <div
+                                    class="icon-ring w-11 h-11 rounded-2xl bg-emerald-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 rounded-full bg-emerald-100">
+                                <div id="barAvailable"
+                                    class="h-1 rounded-full bg-emerald-500 transition-all duration-1000"
+                                    style="width:0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card p-5 shadow-sm border border-slate-100 col-span-1">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-slate-400 text-xs font-semibold">معارة</p>
+                                    <h3 id="statBorrowed" class="text-4xl font-black text-amber-600 mt-1 animate-count">
+                                        0</h3>
+                                </div>
+                                <div
+                                    class="icon-ring w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-handshake text-amber-500 text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 rounded-full bg-amber-100">
+                                <div id="barBorrowed" class="h-1 rounded-full bg-amber-500 transition-all duration-1000"
+                                    style="width:0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card p-5 shadow-sm border border-slate-100 col-span-1">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-slate-400 text-xs font-semibold">تحت الصيانة</p>
+                                    <h3 id="statMaintenance"
+                                        class="text-4xl font-black text-orange-600 mt-1 animate-count">0</h3>
+                                </div>
+                                <div
+                                    class="icon-ring w-11 h-11 rounded-2xl bg-orange-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-screwdriver-wrench text-orange-500 text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 rounded-full bg-orange-100">
+                                <div id="barMaintenance"
+                                    class="h-1 rounded-full bg-orange-500 transition-all duration-1000"
+                                    style="width:0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card p-5 shadow-sm border border-slate-100 col-span-1 md:col-span-1">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="text-slate-400 text-xs font-semibold">إعارات نشطة</p>
+                                    <h3 id="statActiveLoans"
+                                        class="text-4xl font-black text-violet-600 mt-1 animate-count">0</h3>
+                                </div>
+                                <div
+                                    class="icon-ring w-11 h-11 rounded-2xl bg-violet-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-folder-open text-violet-500 text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="h-1 rounded-full bg-violet-100">
+                                <div id="barLoans" class="h-1 rounded-full bg-violet-500 transition-all duration-1000"
+                                    style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart + Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+                        <!-- Chart -->
+                        <div class="card p-6 lg:col-span-2">
+                            <h3 class="section-title text-base mb-4">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                توزيع الأجهزة
+                            </h3>
+                            <div class="flex justify-center">
+                                <canvas id="distributionChart" style="max-width:220px; max-height:220px;"></canvas>
+                            </div>
+                            <div id="chartLegend" class="grid grid-cols-2 gap-2 mt-4"></div>
+                        </div>
+
+                        <!-- Activity Feed -->
+                        <div class="card p-6 lg:col-span-3">
+                            <h3 class="section-title text-base mb-4">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                آخر النشاطات
+                            </h3>
+                            <div id="recentActivities" class="space-y-1 max-h-64 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card p-6">
+                        <h3 class="section-title text-base mb-4">
+                            <i class="fa-solid fa-bolt"></i>
+                            إجراءات سريعة
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <button onclick="showTab('assets'); setTimeout(openAssetModal, 300)"
+                                class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition group">
+                                <i
+                                    class="fa-solid fa-plus-circle text-2xl group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-sm">إضافة جهاز</span>
+                            </button>
+                            <button onclick="showTab('loans'); setTimeout(openLoanModal, 300)"
+                                class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition group">
+                                <i
+                                    class="fa-solid fa-handshake text-2xl group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-sm">إعارة جديدة</span>
+                            </button>
+                            <button onclick="showTab('maintenance'); setTimeout(openMaintenanceModal, 300)"
+                                class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 transition group">
+                                <i class="fa-solid fa-bug text-2xl group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-sm">تسجيل عطل</span>
+                            </button>
+                            <button onclick="showTab('servants'); setTimeout(openServantModal, 300)"
+                                class="flex flex-col items-center gap-2 p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition group">
+                                <i
+                                    class="fa-solid fa-user-plus text-2xl group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-sm">إضافة خادم</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ASSETS TAB ========== -->
+                <div id="assetsTab" class="hidden animate-fade-in">
+                    <div class="card p-6">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                                إدارة الأجهزة
+                            </h2>
+                            <div class="flex gap-3 flex-wrap">
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-search absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input type="text" id="assetSearch" oninput="filterAssets()"
+                                        placeholder="بحث في الأجهزة..."
+                                        class="pr-9 pl-4 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-primary bg-slate-50 w-48">
+                                </div>
+                                <select id="assetStatusFilter" onchange="filterAssets()"
+                                    class="form-input py-2 text-sm w-auto">
+                                    <option value="">كل الحالات</option>
+                                    <option value="available">متاح</option>
+                                    <option value="borrowed">معار</option>
+                                    <option value="maintenance">تحت الصيانة</option>
+                                    <option value="damaged">تالف</option>
+                                </select>
+                                <button onclick="openAssetModal()"
+                                    class="btn-primary px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-plus"></i> إضافة جهاز
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                        <th class="py-3 px-4 text-right rounded-tr-xl">الكود</th>
+                                        <th class="py-3 px-4 text-right">الاسم</th>
+                                        <th class="py-3 px-4 text-right">التصنيف</th>
+                                        <th class="py-3 px-4 text-right">الحالة</th>
+                                        <th class="py-3 px-4 text-right">الموقع</th>
+                                        <th class="py-3 px-4 text-right rounded-tl-xl">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assetsTableBody" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                        <div id="assetsPagination" class="mt-4 flex justify-center gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- ========== SERVANTS TAB ========== -->
+                <div id="servantsTab" class="hidden animate-fade-in">
+                    <div class="card p-6">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-users"></i>
+                                إدارة الخدام
+                            </h2>
+                            <div class="flex gap-3">
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-search absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input type="text" id="servantSearch" oninput="filterServants()"
+                                        placeholder="بحث..."
+                                        class="pr-9 pl-4 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-primary bg-slate-50 w-36">
+                                </div>
+                                <button onclick="openServantModal()"
+                                    class="btn-green px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-user-plus"></i> إضافة خادم
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                        <th class="py-3 px-4 text-right rounded-tr-xl">الاسم</th>
+                                        <th class="py-3 px-4 text-right">رقم الهاتف</th>
+                                        <th class="py-3 px-4 text-right">الخدمة</th>
+                                        <th class="py-3 px-4 text-right">ملاحظات</th>
+                                        <th class="py-3 px-4 text-right rounded-tl-xl">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="servantsTableBody" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== LOANS TAB ========== -->
+                <div id="loansTab" class="hidden animate-fade-in">
+                    <div class="card p-6">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-handshake"></i>
+                                إدارة الإعارات
+                            </h2>
+                            <div class="flex gap-3">
+                                <select id="loanStatusFilter" onchange="filterLoans()"
+                                    class="form-input py-2 text-sm w-auto">
+                                    <option value="">كل الإعارات</option>
+                                    <option value="active">نشطة</option>
+                                    <option value="returned">مرتجعة</option>
+                                </select>
+                                <button onclick="openLoanModal()"
+                                    class="btn-orange px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-plus"></i> إعارة جديدة
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                        <th class="py-3 px-4 text-right rounded-tr-xl">الخادم</th>
+                                        <th class="py-3 px-4 text-right">الأجهزة المستعارة</th>
+                                        <th class="py-3 px-4 text-right">تاريخ الإعارة</th>
+                                        <th class="py-3 px-4 text-right">الإرجاع المتوقع</th>
+                                        <th class="py-3 px-4 text-right">الحالة</th>
+                                        <th class="py-3 px-4 text-right rounded-tl-xl">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansTableBody" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== MAINTENANCE TAB ========== -->
+                <div id="maintenanceTab" class="hidden animate-fade-in">
+                    <div class="card p-6">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                                إدارة الصيانة
+                            </h2>
+                            <div class="flex gap-3">
+                                <select id="maintStatusFilter" onchange="filterMaintenance()"
+                                    class="form-input py-2 text-sm w-auto">
+                                    <option value="">كل السجلات</option>
+                                    <option value="open">قيد الإصلاح</option>
+                                    <option value="fixed">تم الإصلاح</option>
+                                </select>
+                                <button onclick="openMaintenanceModal()"
+                                    class="btn-red px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-bug"></i> تسجيل عطل
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                        <th class="py-3 px-4 text-right rounded-tr-xl">الجهاز</th>
+                                        <th class="py-3 px-4 text-right">وصف العطل</th>
+                                        <th class="py-3 px-4 text-right">تاريخ البلاغ</th>
+                                        <th class="py-3 px-4 text-right">تاريخ الإصلاح</th>
+                                        <th class="py-3 px-4 text-right">التكلفة</th>
+                                        <th class="py-3 px-4 text-right">الحالة</th>
+                                        <th class="py-3 px-4 text-right rounded-tl-xl">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maintenanceTableBody" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================== ASSET MODAL ===================== -->
+    <div id="assetModal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div
+                class="bg-gradient-to-r from-primary to-indigo-500 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 id="assetModalTitle" class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-boxes-stacked"></i> إضافة جهاز
+                </h3>
+                <button onclick="closeModal('assetModal')" class="text-white/70 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="assetForm" class="p-6 space-y-4">
+                <input type="hidden" id="assetId">
+                <div>
+                    <label class="form-label">كود الجهاز</label>
+                    <input type="text" id="assetCode" readonly
+                        class="form-input bg-slate-100 text-slate-500 cursor-not-allowed" placeholder="يتولد تلقائياً">
+                </div>
+                <div>
+                    <label class="form-label">اسم الجهاز <span class="text-rose-500">*</span></label>
+                    <input type="text" id="assetName" required class="form-input"
+                        placeholder="مثال: بروجيكتور سوني X3000">
+                </div>
+                <div>
+                    <label class="form-label">التصنيف <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <input type="text" id="assetCategory" required list="categoryList" class="form-input"
+                            placeholder="بروجيكتور، كاميرا، صوت...">
+                        <datalist id="categoryList">
+                            <option value="بروجيكتور">
+                            <option value="كاميرا">
+                            <option value="كابلات">
+                            <option value="صوت">
+                            <option value="إضاءة">
+                            <option value="شاشات">
+                            <option value="كمبيوتر">
+                            <option value="أخرى">
+                        </datalist>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">الحالة</label>
+                    <select id="assetStatus" class="form-input">
+                        <option value="available">✅ متاح</option>
+                        <option value="borrowed">🔄 معار</option>
+                        <option value="maintenance">🔧 تحت الصيانة</option>
+                        <option value="damaged">❌ تالف</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">موقع التخزين</label>
+                    <input type="text" id="assetLocation" class="form-input"
+                        placeholder="مثال: دولاب الكنترول، الرف العلوي...">
+                </div>
+                <div>
+                    <label class="form-label">ملاحظات</label>
+                    <textarea id="assetNotes" rows="3" class="form-input resize-none"
+                        placeholder="أي ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ
+                    </button>
+                    <button type="button" onclick="closeModal('assetModal')"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== SERVANT MODAL ===================== -->
+    <div id="servantModal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div
+                class="bg-gradient-to-r from-emerald-500 to-teal-500 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 id="servantModalTitle" class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> إضافة خادم
+                </h3>
+                <button onclick="closeModal('servantModal')" class="text-white/70 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="servantForm" class="p-6 space-y-4">
+                <input type="hidden" id="servantId">
+                <div>
+                    <label class="form-label">الاسم الكامل <span class="text-rose-500">*</span></label>
+                    <input type="text" id="servantName" required class="form-input" placeholder="مثال: بيتر جورج">
+                </div>
+                <div>
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" id="servantPhone" class="form-input" placeholder="01xxxxxxxxx">
+                </div>
+                <div>
+                    <label class="form-label">الخدمة</label>
+                    <input type="text" id="servantService" class="form-input"
+                        placeholder="مثال: خدمة الشباب، كنترول، كاميرا...">
+                </div>
+                <div>
+                    <label class="form-label">ملاحظات</label>
+                    <textarea id="servantNotes" rows="3" class="form-input resize-none"
+                        placeholder="أي ملاحظات..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 btn-green py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ
+                    </button>
+                    <button type="button" onclick="closeModal('servantModal')"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== LOAN MODAL ===================== -->
+    <div id="loanModal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+            <div
+                class="bg-gradient-to-r from-amber-500 to-orange-500 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-handshake"></i> إعارة جديدة
+                </h3>
+                <button onclick="closeModal('loanModal')" class="text-white/70 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="loanForm" class="p-6 space-y-4">
+                <div>
+                    <label class="form-label">اختر الخادم <span class="text-rose-500">*</span></label>
+                    <select id="loanServantId" required class="form-input">
+                        <option value="">-- اختر الخادم --</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="form-label">تاريخ الإعارة</label>
+                        <input type="date" id="loanDate" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">تاريخ الإرجاع المتوقع</label>
+                        <input type="date" id="loanExpectedDate" class="form-input">
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">الأجهزة المتاحة <span class="text-rose-500">*</span></label>
+                    <div id="loanAssetsContainer"
+                        class="border-2 border-slate-200 rounded-xl p-3 max-h-52 overflow-y-auto space-y-1 bg-slate-50">
+                        <p class="text-slate-400 text-sm text-center py-2">لا توجد أجهزة متاحة</p>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">* اختر جهازاً أو أكثر</p>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 btn-orange py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ الإعارة
+                    </button>
+                    <button type="button" onclick="closeModal('loanModal')"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== MAINTENANCE MODAL ===================== -->
+    <div id="maintenanceModal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div
+                class="bg-gradient-to-r from-orange-500 to-red-500 p-5 rounded-t-2xl flex justify-between items-center">
+                <h3 class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> تسجيل عطل جديد
+                </h3>
+                <button onclick="closeModal('maintenanceModal')" class="text-white/70 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="maintenanceForm" class="p-6 space-y-4">
+                <div>
+                    <label class="form-label">اختر الجهاز <span class="text-rose-500">*</span></label>
+                    <select id="maintenanceAssetId" required class="form-input">
+                        <option value="">-- اختر الجهاز --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">وصف العطل <span class="text-rose-500">*</span></label>
+                    <textarea id="maintenanceIssue" rows="4" required class="form-input resize-none"
+                        placeholder="اكتب وصفاً تفصيلياً للعطل..."></textarea>
+                </div>
+                <div>
+                    <label class="form-label">تاريخ البلاغ</label>
+                    <input type="date" id="maintenanceDate" class="form-input">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 btn-red py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i> تسجيل العطل
+                    </button>
+                    <button type="button" onclick="closeModal('maintenanceModal')"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== FIX COST MODAL ===================== -->
+    <div id="fixCostModal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl shadow-2xl w-full max-w-sm">
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-5 rounded-t-2xl">
+                <h3 class="text-white font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i> إتمام الصيانة
+                </h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="fixTicketId">
+                <div>
+                    <label class="form-label">تكلفة الإصلاح (جنيه)</label>
+                    <input type="number" id="fixCost" min="0" step="0.5" class="form-input" placeholder="0.00"
+                        value="0">
+                </div>
+                <div>
+                    <label class="form-label">ملاحظات الإصلاح</label>
+                    <textarea id="fixNotes" rows="2" class="form-input resize-none"
+                        placeholder="ملاحظات اختيارية..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="confirmFix()"
+                        class="flex-1 btn-green py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> تأكيد الإصلاح
+                    </button>
+                    <button onclick="closeModal('fixCostModal')"
+                        class="flex-1 bg-slate-100 text-slate-700 py-3 rounded-xl font-bold text-sm transition hover:bg-slate-200">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== JAVASCRIPT ===================== -->
+    <script>
+        /* ============================================================
+           نظام إدارة كنترول الكنيسة
+           الإصدار: 3.0 - نسخة Cloudflare Worker + Supabase
+           ============================================================ */
+
+        const WORKER_URL = 'https://church-control-proxy.ecovisionc3.workers.dev';
+
+        // ============================================================
+        // State & API
+        // ============================================================
+        let currentUser = null;
+        let distributionChart = null;
+        let currentTab = 'dashboard';
+
+        let state = {
+            assets: [],
+            servants: [],
+            loans: [],
+            maintenance: [],
+            activities: [],
+            dashboard: null
+        };
+
+        let filteredAssets = [];
+        let filteredServants = [];
+        let filteredLoans = [];
+        let filteredMaintenance = [];
+
+        const api = {
+            token: sessionStorage.getItem('church_token'),
+
+            headers() {
+                return {
+                    'Content-Type': 'application/json',
+                    'X-Session-Token': this.token || '',
+                };
+            },
+
+            async login(email, password) {
+                const res = await fetch(`${WORKER_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'فشل تسجيل الدخول');
+                return data;
+            },
+
+            async get(endpoint) {
+                const res = await fetch(`${WORKER_URL}/api/${endpoint}`, { headers: this.headers() });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'خطأ في جلب البيانات');
+                return data;
+            },
+
+            async post(endpoint, body) {
+                const res = await fetch(`${WORKER_URL}/api/${endpoint}`, {
+                    method: 'POST', headers: this.headers(), body: JSON.stringify(body),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'خطأ في الإرسال');
+                return data;
+            },
+
+            async patch(endpoint, body) {
+                const res = await fetch(`${WORKER_URL}/api/${endpoint}`, {
+                    method: 'PATCH', headers: this.headers(), body: JSON.stringify(body),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'خطأ في التحديث');
+                return data;
+            },
+
+            async delete(endpoint) {
+                const res = await fetch(`${WORKER_URL}/api/${endpoint}`, {
+                    method: 'DELETE', headers: this.headers(),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'خطأ في الحذف');
+                return data;
+            },
+        };
+
+        function showLoading() {
+            let overlay = document.getElementById('loadingOverlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'loadingOverlay';
+                overlay.className = 'fixed inset-0 bg-white/60 backdrop-blur-[2px] z-[9999] flex items-center justify-center';
+                overlay.innerHTML = '<div class="spinner !border-primary !border-t-transparent !w-12 !h-12 !border-4"></div>';
+                document.body.appendChild(overlay);
+            }
+            overlay.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        async function refreshData() {
+            showLoading();
+            try {
+                const [assets, servants, loans, maint, acts, dash] = await Promise.all([
+                    api.get('assets'),
+                    api.get('servants'),
+                    api.get('loans'),
+                    api.get('maintenance'),
+                    api.get('activities'),
+                    api.get('dashboard')
+                ]);
+                state.assets = assets || [];
+                state.servants = servants || [];
+                state.loans = loans || [];
+                state.maintenance = maint || [];
+                state.activities = acts || [];
+                state.dashboard = dash || { total: 0, available: 0, borrowed: 0, maintenance: 0, damaged: 0, active_loans: 0, open_tickets: 0 };
+
+                updateBadges();
+
+                // Refresh current tab view if already loaded
+                if (currentTab === 'dashboard') loadDashboardView();
+                else if (currentTab === 'assets') loadAssets();
+                else if (currentTab === 'servants') loadServants();
+                else if (currentTab === 'loans') loadLoans();
+                else if (currentTab === 'maintenance') loadMaintenance();
+
+            } catch (e) {
+                showToast(e.message, 'error');
+                if (e.message.includes('غير مصرح') || e.message.includes('تسجيل الدخول')) {
+                    logout();
+                }
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ============================================================
+        // Utilities
+        // ============================================================
+        function getTodayStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function formatDate(str) {
+            if (!str) return '-';
+            const d = new Date(str);
+            return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function formatTime(str) {
+            if (!str) return '';
+            const d = new Date(str);
+            if (isNaN(d)) return str;
+            const now = new Date();
+            const diff = Math.floor((now - d) / 1000);
+            if (diff < 60) return 'الآن';
+            if (diff < 3600) return `منذ ${Math.floor(diff / 60)} دقيقة`;
+            if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} ساعة`;
+            if (diff < 604800) return `منذ ${Math.floor(diff / 86400)} يوم`;
+            return formatDate(str);
+        }
+
+        function genCode(id) { return `AST-${id || Math.floor(10000 + Math.random() * 90000)}`; }
+
+        function getInitials(name) {
+            return name ? name.split(' ').slice(0, 2).map(w => w[0]).join('') : '?';
+        }
+
+        function getRoleLabel(role) {
+            const r = { 'super_admin': 'سوبر أدمن', 'admin': 'مسؤول', 'viewer': 'مشاهد' };
+            return r[role] || role;
+        }
+
+        // ============================================================
+        // Toast & Confirm
+        // ============================================================
+        function showToast(message, type = 'success', duration = 3500) {
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 400);
+            }, duration);
+        }
+
+        let confirmCallback = null;
+        function showConfirm(title, message, callback, type = 'danger') {
+            confirmCallback = callback;
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            const icon = document.getElementById('confirmIcon');
+            if (type === 'danger') icon.className = 'fa-solid fa-triangle-exclamation text-rose-500 text-2xl';
+            else icon.className = 'fa-solid fa-circle-info text-blue-500 text-2xl';
+            openModal('confirmDialog');
+        }
+        function closeConfirm() { closeModal('confirmDialog'); confirmCallback = null; }
+
+        // ============================================================
+        // Modal Helpers
+        // ============================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        document.querySelectorAll('.modal-overlay, #confirmDialog').forEach(overlay => {
+            overlay.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                    this.classList.remove('flex');
+                }
+            });
+        });
+
+        // ============================================================
+        // Login & Init
+        // ============================================================
+        function togglePassword() {
+            const pw = document.getElementById('loginPassword');
+            const eye = document.getElementById('eyeIcon');
+            if (pw.type === 'password') { pw.type = 'text'; eye.className = 'fa-solid fa-eye-slash'; }
+            else { pw.type = 'password'; eye.className = 'fa-solid fa-eye'; }
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            container.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.cssText = `
+            left: ${Math.random() * 100}%;
+            width: ${Math.random() * 8 + 4}px;
+            height: ${Math.random() * 8 + 4}px;
+            animation-duration: ${Math.random() * 10 + 8}s;
+            animation-delay: ${Math.random() * 5}s;
+        `;
+                container.appendChild(p);
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+
+            btnText.textContent = 'جاري التحقق...';
+            btn.disabled = true;
+
+            try {
+                const response = await api.login(email, password);
+                currentUser = response.user;
+                api.token = response.token;
+                sessionStorage.setItem('church_token', api.token);
+                sessionStorage.setItem('church_user', JSON.stringify(currentUser));
+
+                await initApp();
+            } catch (err) {
+                const errEl = document.getElementById('loginError');
+                document.getElementById('loginErrorText').textContent = err.message;
+                errEl.classList.remove('hidden');
+                errEl.classList.add('flex');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'دخول آمن للنظام';
+            }
+        });
+
+        async function checkSession() {
+            const token = sessionStorage.getItem('church_token');
+            const userStr = sessionStorage.getItem('church_user');
+            if (token && userStr) {
+                try {
+                    currentUser = JSON.parse(userStr);
+                    api.token = token;
+                    await initApp();
+                } catch (e) {
+                    logout();
+                }
+            } else {
+                createParticles();
+            }
+        }
+
+        async function initApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+
+            // Update UI with user info
+            const roleLabel = getRoleLabel(currentUser.role);
+            document.getElementById('headerUserName').textContent = currentUser.name;
+            document.getElementById('headerUserRole').textContent = roleLabel;
+            document.getElementById('headerAvatar').textContent = getInitials(currentUser.name);
+            document.getElementById('sidebarAvatar').textContent = getInitials(currentUser.name);
+            document.getElementById('sidebarUserName').textContent = currentUser.name;
+            document.getElementById('sidebarUserRole').textContent = roleLabel;
+            document.getElementById('dashWelcomeName').textContent = currentUser.name.split(' ')[0];
+
+            document.getElementById('dashDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Load initial data
+            await refreshData();
+            showTab('dashboard');
+        }
+
+        function logout() {
+            showConfirm('تسجيل الخروج', 'هل تريد الخروج من النظام؟', () => {
+                currentUser = null;
+                api.token = null;
+                sessionStorage.removeItem('church_token');
+                sessionStorage.removeItem('church_user');
+
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('loginBtnText').textContent = 'دخول آمن للنظام';
+                document.getElementById('loginBtn').disabled = false;
+                if (distributionChart) { distributionChart.destroy(); distributionChart = null; }
+                createParticles();
+            }, 'info');
+        }
+
+        // ============================================================
+        // Sidebar
+        // ============================================================
+        function showTab(tabName) {
+            const tabs = ['dashboard', 'assets', 'servants', 'loans', 'maintenance'];
+            tabs.forEach(t => {
+                document.getElementById(`${t}Tab`).classList.add('hidden');
+                document.getElementById(`btn-${t}`).classList.remove('active');
+            });
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            document.getElementById(`btn-${tabName}`).classList.add('active');
+            currentTab = tabName;
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebarOverlay').classList.add('hidden');
+            }
+
+            switch (tabName) {
+                case 'dashboard': loadDashboardView(); break;
+                case 'assets': loadAssets(); break;
+                case 'servants': loadServants(); break;
+                case 'loans': loadLoans(); break;
+                case 'maintenance': loadMaintenance(); break;
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', isOpen);
+            overlay.classList.toggle('hidden', isOpen);
+        }
+
+        function updateBadges() {
+            const dash = state.dashboard || { total: 0, active_loans: 0, open_tickets: 0 };
+
+            document.getElementById('badge-assets').textContent = state.assets.length;
+            document.getElementById('badge-assets').classList.remove('hidden');
+
+            document.getElementById('badge-servants').textContent = state.servants.length;
+            document.getElementById('badge-servants').classList.remove('hidden');
+
+            const loansBadge = document.getElementById('badge-loans');
+            if (dash.active_loans > 0) { loansBadge.textContent = dash.active_loans; loansBadge.classList.remove('hidden'); }
+            else loansBadge.classList.add('hidden');
+
+            const maintBadge = document.getElementById('badge-maintenance');
+            if (dash.open_tickets > 0) { maintBadge.textContent = dash.open_tickets; maintBadge.classList.remove('hidden'); }
+            else maintBadge.classList.add('hidden');
+        }
+
+        // ============================================================
+        // Dashboard
+        // ============================================================
+        function loadDashboardView() {
+            const data = state.dashboard;
+            if (!data) return;
+
+            animateNumber('statTotal', data.total);
+            animateNumber('statAvailable', data.available);
+            animateNumber('statBorrowed', data.borrowed);
+            animateNumber('statMaintenance', data.maintenance);
+            animateNumber('statActiveLoans', data.active_loans);
+
+            if (data.total > 0) {
+                setTimeout(() => {
+                    document.getElementById('barAvailable').style.width = `${(data.available / data.total) * 100}%`;
+                    document.getElementById('barBorrowed').style.width = `${(data.borrowed / data.total) * 100}%`;
+                    document.getElementById('barMaintenance').style.width = `${(data.maintenance / data.total) * 100}%`;
+                    document.getElementById('barLoans').style.width = `${Math.min((data.active_loans / data.total) * 100, 100)}%`;
+                }, 100);
+            }
+
+            if (distributionChart) distributionChart.destroy();
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            distributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['متاح', 'معار', 'تحت الصيانة', 'تالف'],
+                    datasets: [{
+                        data: [data.available, data.borrowed, data.maintenance, data.damaged],
+                        backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
+                        borderWidth: 3,
+                        borderColor: '#fff',
+                        hoverBorderWidth: 0,
+                        hoverOffset: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.label}: ${ctx.raw} جهاز (${data.total ? Math.round((ctx.raw / data.total) * 100) : 0}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            const legendData = [
+                { label: 'متاح', count: data.available, color: '#10b981' },
+                { label: 'معار', count: data.borrowed, color: '#f59e0b' },
+                { label: 'تحت الصيانة', count: data.maintenance, color: '#f97316' },
+                { label: 'تالف', count: data.damaged, color: '#ef4444' },
+            ];
+            document.getElementById('chartLegend').innerHTML = legendData.map(l => `
+        <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50">
+            <div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${l.color}"></div>
+            <span class="text-xs text-slate-600 flex-1">${l.label}</span>
+            <span class="text-xs font-bold text-slate-800">${l.count}</span>
+        </div>
+    `).join('');
+
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ar-EG');
+            loadActivities();
+        }
+
+        function animateNumber(id, target) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let current = 0;
+            const step = Math.max(1, Math.floor(target / 20));
+            const timer = setInterval(() => {
+                current = Math.min(current + step, target);
+                el.textContent = current;
+                if (current >= target) {
+                    el.textContent = target;
+                    clearInterval(timer);
+                }
+            }, 40);
+        }
+
+        function loadActivities() {
+            const acts = state.activities || [];
+            const iconMap = { loan: 'fa-handshake', maintenance: 'fa-screwdriver-wrench', asset: 'fa-boxes-stacked', servant: 'fa-user', login: 'fa-right-to-bracket', return: 'fa-arrow-turn-down-left' };
+            const colorMap = { amber: 'bg-amber-400', orange: 'bg-orange-400', indigo: 'bg-indigo-400', emerald: 'bg-emerald-400', rose: 'bg-rose-400', violet: 'bg-violet-400' };
+            const container = document.getElementById('recentActivities');
+
+            if (!acts.length) {
+                container.innerHTML = '<p class="text-slate-400 text-sm text-center py-4">لا توجد نشاطات بعد</p>';
+                return;
+            }
+            container.innerHTML = acts.map(a => `
+        <div class="activity-item">
+            <div class="activity-dot ${colorMap[a.color] || 'bg-indigo-400'}"></div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-slate-700 truncate">${a.message}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${formatTime(a.created_at)}</p>
+            </div>
+            <i class="fa-solid ${iconMap[a.type] || 'fa-circle'} text-slate-300 text-xs flex-shrink-0"></i>
+        </div>
+    `).join('');
+        }
+
+        // ============================================================
+        // Assets
+        // ============================================================
+        function loadAssets() {
+            filteredAssets = [...state.assets];
+            applyAssetFilters();
+        }
+
+        function filterAssets() {
+            const search = document.getElementById('assetSearch').value.toLowerCase();
+            const status = document.getElementById('assetStatusFilter').value;
+            filteredAssets = state.assets.filter(a => {
+                const matchSearch = !search || a.name.toLowerCase().includes(search) || a.category.toLowerCase().includes(search) || (a.code && a.code.toLowerCase().includes(search));
+                const matchStatus = !status || a.status === status;
+                return matchSearch && matchStatus;
+            });
+            applyAssetFilters();
+        }
+
+        function applyAssetFilters() {
+            renderAssetsTable(filteredAssets);
+        }
+
+        function renderAssetsTable(data) {
+            const tbody = document.getElementById('assetsTableBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-boxes-stacked"></i><p class="font-semibold">لا توجد أجهزة</p><p class="text-sm mt-1">أضف جهازاً جديداً للبدء</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map((a, i) => `
+        <tr class="table-row animate-fade-in" style="animation-delay:${Math.min(i * 0.04, 0.5)}s">
+            <td class="py-3 px-4 font-mono text-indigo-600 font-bold text-xs">${a.code || '#' + a.id}</td>
+            <td class="py-3 px-4">
+                <p class="font-semibold text-slate-800">${a.name}</p>
+                ${a.notes ? `<p class="text-xs text-slate-400 truncate max-w-[200px]">${a.notes}</p>` : ''}
+            </td>
+            <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 rounded-lg px-2.5 py-1 text-xs font-semibold">
+                    ${getCategoryIcon(a.category)} ${a.category}
+                </span>
+            </td>
+            <td class="py-3 px-4">${getStatusBadge(a.status)}</td>
+            <td class="py-3 px-4 text-slate-500 text-sm">${a.location || '<span class="text-slate-300">-</span>'}</td>
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                    <button onclick="editAsset(${a.id})" class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-lg transition" title="تعديل">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button onclick="confirmDeleteAsset(${a.id})" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="حذف">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+        }
+
+        function getCategoryIcon(cat) {
+            const m = { 'بروجيكتور': '📽️', 'كاميرا': '📷', 'كابلات': '🔌', 'صوت': '🎵', 'إضاءة': '💡', 'شاشات': '🖥️', 'كمبيوتر': '💻' };
+            return m[cat] || '📦';
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                available: `<span class="badge badge-available"><i class="fa-solid fa-circle-check text-[10px]"></i> متاح</span>`,
+                borrowed: `<span class="badge badge-borrowed"><i class="fa-solid fa-handshake text-[10px]"></i> معار</span>`,
+                maintenance: `<span class="badge badge-maintenance"><i class="fa-solid fa-screwdriver-wrench text-[10px]"></i> تحت الصيانة</span>`,
+                damaged: `<span class="badge badge-damaged"><i class="fa-solid fa-circle-xmark text-[10px]"></i> تالف</span>`,
+            };
+            return badges[status] || status;
+        }
+
+        function openAssetModal(asset = null) {
+            const form = document.getElementById('assetForm');
+            form.reset();
+            if (asset) {
+                document.getElementById('assetModalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> تعديل جهاز';
+                document.getElementById('assetId').value = asset.id;
+                document.getElementById('assetCode').value = asset.code || genCode();
+                document.getElementById('assetName').value = asset.name;
+                document.getElementById('assetCategory').value = asset.category;
+                document.getElementById('assetStatus').value = asset.status;
+                document.getElementById('assetLocation').value = asset.location || '';
+                document.getElementById('assetNotes').value = asset.notes || '';
+            } else {
+                document.getElementById('assetModalTitle').innerHTML = '<i class="fa-solid fa-plus"></i> إضافة جهاز';
+                document.getElementById('assetId').value = '';
+                document.getElementById('assetCode').value = genCode();
+            }
+            openModal('assetModal');
+        }
+
+        function editAsset(id) {
+            const asset = state.assets.find(a => a.id === id);
+            if (asset) openAssetModal(asset);
+        }
+
+        document.getElementById('assetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const existingId = document.getElementById('assetId').value;
+            const code = document.getElementById('assetCode').value.trim() || genCode();
+            const name = document.getElementById('assetName').value.trim();
+            const category = document.getElementById('assetCategory').value.trim();
+            const status = document.getElementById('assetStatus').value;
+            const location = document.getElementById('assetLocation').value.trim();
+            const notes = document.getElementById('assetNotes').value.trim();
+
+            showLoading();
+            try {
+                if (existingId) {
+                    await api.patch(`assets/${existingId}`, { name, category, status, location, notes });
+                    showToast(`✅ تم تعديل الجهاز: ${name}`);
+                } else {
+                    await api.post('assets', { code, name, category, status, location, notes });
+                    showToast(`✅ تم إضافة الجهاز: ${name}`);
+                }
+                closeModal('assetModal');
+                await refreshData();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function confirmDeleteAsset(id) {
+            const asset = state.assets.find(a => a.id === id);
+            if (!asset) return;
+            showConfirm('حذف الجهاز', `هل تريد حذف "${asset.name}"؟ لا يمكن التراجع عن هذا الإجراء.`, async () => {
+                showLoading();
+                try {
+                    await api.delete(`assets/${id}`);
+                    showToast(`تم حذف الجهاز: ${asset.name}`, 'warning');
+                    await refreshData();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+        }
+
+        // ============================================================
+        // Servants
+        // ============================================================
+        function loadServants() {
+            filteredServants = [...state.servants];
+            renderServantsTable(filteredServants);
+        }
+
+        function filterServants() {
+            const search = document.getElementById('servantSearch').value.toLowerCase();
+            filteredServants = state.servants.filter(s =>
+                !search || s.name.toLowerCase().includes(search) || (s.phone && s.phone.includes(search)) || (s.service_name && s.service_name.toLowerCase().includes(search))
+            );
+            renderServantsTable(filteredServants);
+        }
+
+        function renderServantsTable(data) {
+            const tbody = document.getElementById('servantsTableBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-users"></i><p class="font-semibold">لا يوجد خدام</p><p class="text-sm mt-1">أضف خادماً جديداً للبدء</p></div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((s, i) => {
+                const activeCount = state.loans.filter(l => l.servant_id === s.id && !l.actual_return_date).length;
+                return `
+        <tr class="table-row animate-fade-in" style="animation-delay:${Math.min(i * 0.04, 0.5)}s">
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-400 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                        ${getInitials(s.name)}
+                    </div>
+                    <p class="font-semibold text-slate-800">${s.name}</p>
+                </div>
+            </td>
+            <td class="py-3 px-4 text-slate-500 text-sm">${s.phone || '<span class="text-slate-300">-</span>'}</td>
+            <td class="py-3 px-4">
+                ${s.service_name ? `<span class="badge badge-active text-xs">${s.service_name}</span>` : '<span class="text-slate-300 text-sm">-</span>'}
+            </td>
+            <td class="py-3 px-4 text-slate-500 text-sm">
+                ${activeCount > 0 ? `<span class="badge badge-borrowed text-xs"><i class="fa-solid fa-handshake text-[10px]"></i> ${activeCount} إعارة نشطة</span>` : (s.notes || '<span class="text-slate-300">-</span>')}
+            </td>
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                    <button onclick="editServant('${s.id}')" class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-lg transition">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button onclick="confirmDeleteServant('${s.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>`;
+            }).join('');
+        }
+
+        function openServantModal(servant = null) {
+            document.getElementById('servantForm').reset();
+            if (servant) {
+                document.getElementById('servantModalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> تعديل خادم';
+                document.getElementById('servantId').value = servant.id;
+                document.getElementById('servantName').value = servant.name;
+                document.getElementById('servantPhone').value = servant.phone || '';
+                document.getElementById('servantService').value = servant.service_name || '';
+                document.getElementById('servantNotes').value = servant.notes || '';
+            } else {
+                document.getElementById('servantModalTitle').innerHTML = '<i class="fa-solid fa-user-plus"></i> إضافة خادم';
+                document.getElementById('servantId').value = '';
+            }
+            openModal('servantModal');
+        }
+
+        function editServant(id) {
+            const servant = state.servants.find(s => s.id === id);
+            if (servant) openServantModal(servant);
+        }
+
+        document.getElementById('servantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const existingId = document.getElementById('servantId').value;
+            const name = document.getElementById('servantName').value.trim();
+            const phone = document.getElementById('servantPhone').value.trim();
+            const service_name = document.getElementById('servantService').value.trim();
+            const notes = document.getElementById('servantNotes').value.trim();
+
+            showLoading();
+            try {
+                if (existingId) {
+                    await api.patch(`servants/${existingId}`, { name, phone, service_name, notes });
+                    showToast(`✅ تم تعديل بيانات الخادم: ${name}`);
+                } else {
+                    await api.post('servants', { name, phone, service_name, notes });
+                    showToast(`✅ تم إضافة الخادم: ${name}`);
+                }
+                closeModal('servantModal');
+                await refreshData();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function confirmDeleteServant(id) {
+            const servant = state.servants.find(s => s.id === id);
+            if (!servant) return;
+            showConfirm('حذف الخادم', `هل تريد حذف الخادم "${servant.name}"؟`, async () => {
+                showLoading();
+                try {
+                    await api.delete(`servants/${id}`);
+                    showToast(`تم حذف الخادم: ${servant.name}`, 'warning');
+                    await refreshData();
+                } catch (err) {
+                    showToast('لا يمكن حذف هذا الخادم لارتباطه بسجلات إعارة', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+        }
+
+        // ============================================================
+        // Loans
+        // ============================================================
+        function loadLoans() {
+            filteredLoans = [...state.loans];
+            applyLoanFilters();
+        }
+
+        function filterLoans() {
+            const filter = document.getElementById('loanStatusFilter').value;
+            filteredLoans = state.loans.filter(l => {
+                if (filter === 'active') return !l.actual_return_date;
+                if (filter === 'returned') return !!l.actual_return_date;
+                return true;
+            });
+            applyLoanFilters();
+        }
+
+        function applyLoanFilters() {
+            renderLoansTable(filteredLoans);
+        }
+
+        function renderLoansTable(data) {
+            const tbody = document.getElementById('loansTableBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-handshake"></i><p class="font-semibold">لا توجد إعارات</p><p class="text-sm mt-1">أضف إعارة جديدة</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map((loan, i) => {
+                const servantName = loan.servants?.name || 'غير معروف';
+                const servantService = loan.servants?.service_name || '';
+                const items = loan.loan_items || [];
+                const assetNames = items.map(it => it.assets?.name || '—').join(', ');
+
+                const isActive = !loan.actual_return_date;
+                const isOverdue = isActive && loan.expected_return_date < getTodayStr();
+
+                return `
+        <tr class="table-row animate-fade-in" style="animation-delay:${Math.min(i * 0.04, 0.5)}s">
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-400 to-orange-400 flex items-center justify-center text-white text-xs font-bold">
+                        ${getInitials(servantName)}
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-800 text-sm">${servantName}</p>
+                        ${servantService ? `<p class="text-xs text-slate-400">${servantService}</p>` : ''}
+                    </div>
+                </div>
+            </td>
+            <td class="py-3 px-4">
+                <p class="text-sm text-slate-700 max-w-[200px] truncate" title="${assetNames}">${assetNames || '—'}</p>
+                <p class="text-xs text-slate-400">${items.length} جهاز</p>
+            </td>
+            <td class="py-3 px-4 text-slate-500 text-sm">${formatDate(loan.loan_date)}</td>
+            <td class="py-3 px-4 text-sm ${isOverdue ? 'text-rose-600 font-bold' : 'text-slate-500'}">
+                ${formatDate(loan.expected_return_date)}
+                ${isOverdue ? '<br><span class="text-xs badge badge-damaged px-1 py-0">متأخر!</span>' : ''}
+            </td>
+            <td class="py-3 px-4">
+                ${isActive
+                        ? `<span class="badge badge-borrowed"><i class="fa-solid fa-clock text-[10px]"></i> نشطة</span>`
+                        : `<span class="badge badge-returned"><i class="fa-solid fa-check text-[10px]"></i> مرتجعة</span>`}
+            </td>
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                    ${isActive ? `
+                    <button onclick="returnLoan('${loan.id}')" class="flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-turn-down-left"></i> إرجاع
+                    </button>` : ''}
+                    <button onclick="confirmDeleteLoan('${loan.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>`;
+            }).join('');
+        }
+
+        function openLoanModal() {
+            const avail = state.assets.filter(a => a.status === 'available');
+
+            if (!state.servants.length) { showToast('⚠️ أضف خدام أولاً من قسم الخدام', 'warning'); return; }
+            if (!avail.length) { showToast('⚠️ لا توجد أجهزة متاحة حالياً', 'warning'); return; }
+
+            const servantSel = document.getElementById('loanServantId');
+            servantSel.innerHTML = '<option value="">-- اختر الخادم --</option>' +
+                state.servants.map(s => `<option value="${s.id}">${s.name}${s.service_name ? ` (${s.service_name})` : ''}</option>`).join('');
+
+            document.getElementById('loanDate').value = getTodayStr();
+            document.getElementById('loanExpectedDate').value = getTodayStr(7);
+
+            document.getElementById('loanAssetsContainer').innerHTML = avail.map(a => `
+        <label class="asset-checkbox-item">
+            <input type="checkbox" name="loanAssets" value="${a.id}">
+            <div>
+                <p class="font-semibold text-slate-800 text-sm">${a.name}</p>
+                <p class="text-xs text-slate-400">${a.code || '#' + a.id} · ${a.category} · ${a.location || 'بدون موقع'}</p>
+            </div>
+        </label>
+    `).join('');
+
+            openModal('loanModal');
+        }
+
+        document.getElementById('loanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const servant_id = document.getElementById('loanServantId').value;
+            const loan_date = document.getElementById('loanDate').value;
+            const expected_return_date = document.getElementById('loanExpectedDate').value;
+            const asset_ids = Array.from(document.querySelectorAll('input[name="loanAssets"]:checked')).map(cb => parseInt(cb.value));
+
+            if (!servant_id) { showToast('اختر خادماً أولاً', 'warning'); return; }
+            if (!asset_ids.length) { showToast('اختر جهازاً أو أكثر', 'warning'); return; }
+
+            showLoading();
+            try {
+                await api.post('loans', { servant_id, loan_date, expected_return_date, asset_ids });
+                showToast(`✅ تم تسجيل الإعارة بنجاح`);
+                closeModal('loanModal');
+                await refreshData();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function returnLoan(loanId) {
+            showConfirm('إرجاع الأجهزة', 'هل تريد تأكيد إرجاع جميع الأجهزة؟', async () => {
+                showLoading();
+                try {
+                    await api.patch(`loans/${loanId}/return`, {});
+                    showToast('✅ تم إرجاع الأجهزة بنجاح');
+                    await refreshData();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            }, 'info');
+        }
+
+        function confirmDeleteLoan(loanId) {
+            showConfirm('حذف سجل الإعارة', 'هل تريد حذف هذا السجل نهائياً؟', async () => {
+                showLoading();
+                try {
+                    await api.delete(`loans/${loanId}`);
+                    showToast('تم حذف سجل الإعارة', 'warning');
+                    await refreshData();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+        }
+
+        // ============================================================
+        // Maintenance
+        // ============================================================
+        function loadMaintenance() {
+            filteredMaintenance = [...state.maintenance];
+            applyMaintenanceFilters();
+        }
+
+        function filterMaintenance() {
+            const filter = document.getElementById('maintStatusFilter').value;
+            filteredMaintenance = state.maintenance.filter(m => {
+                if (filter === 'open') return !m.fixed_date;
+                if (filter === 'fixed') return !!m.fixed_date;
+                return true;
+            });
+            applyMaintenanceFilters();
+        }
+
+        function applyMaintenanceFilters() {
+            renderMaintenanceTable(filteredMaintenance);
+        }
+
+        function renderMaintenanceTable(data) {
+            const tbody = document.getElementById('maintenanceTableBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-screwdriver-wrench"></i><p class="font-semibold">لا توجد سجلات صيانة</p><p class="text-sm mt-1">سجل عطل جديد عند الحاجة</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map((m, i) => {
+                const assetName = m.assets?.name || '—';
+                const assetCode = m.assets?.code || '#' + m.asset_id;
+                const isOpen = !m.fixed_date;
+                return `
+        <tr class="table-row animate-fade-in" style="animation-delay:${Math.min(i * 0.04, 0.5)}s">
+            <td class="py-3 px-4">
+                <p class="font-semibold text-slate-800 text-sm">${assetName}</p>
+                <p class="text-xs text-slate-400">${assetCode}</p>
+            </td>
+            <td class="py-3 px-4">
+                <p class="text-sm text-slate-700 max-w-[200px] truncate" title="${m.issue_description}">${m.issue_description}</p>
+                ${m.fix_notes ? `<p class="text-xs text-emerald-600 truncate">✓ ${m.fix_notes}</p>` : ''}
+            </td>
+            <td class="py-3 px-4 text-slate-500 text-sm">${formatDate(m.reported_date)}</td>
+            <td class="py-3 px-4 text-slate-500 text-sm">${m.fixed_date ? formatDate(m.fixed_date) : '<span class="text-slate-300">—</span>'}</td>
+            <td class="py-3 px-4 text-sm ${m.cost > 0 ? 'font-bold text-slate-800' : 'text-slate-300'}">
+                ${m.cost != null && m.cost !== null ? (m.cost > 0 ? `${m.cost.toLocaleString('ar-EG')} ج` : 'مجاناً') : '—'}
+            </td>
+            <td class="py-3 px-4">
+                ${isOpen
+                        ? `<span class="badge badge-maintenance"><i class="fa-solid fa-spinner text-[10px]"></i> قيد الإصلاح</span>`
+                        : `<span class="badge badge-fixed"><i class="fa-solid fa-check text-[10px]"></i> تم الإصلاح</span>`}
+            </td>
+            <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                    ${isOpen ? `
+                    <button onclick="openFixModal('${m.id}')" class="flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-check"></i> إتمام
+                    </button>` : ''}
+                    <button onclick="confirmDeleteMaintenance('${m.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>`;
+            }).join('');
+        }
+
+        function openMaintenanceModal() {
+            document.getElementById('maintenanceAssetId').innerHTML =
+                '<option value="">-- اختر الجهاز --</option>' +
+                state.assets.map(a => `<option value="${a.id}">${a.name} (${getStatusLabel(a.status)})</option>`).join('');
+
+            document.getElementById('maintenanceForm').reset();
+            document.getElementById('maintenanceDate').value = getTodayStr();
+            openModal('maintenanceModal');
+        }
+
+        function getStatusLabel(status) {
+            const m = { available: 'متاح', borrowed: 'معار', maintenance: 'صيانة', damaged: 'تالف' };
+            return m[status] || status;
+        }
+
+        document.getElementById('maintenanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const asset_id = parseInt(document.getElementById('maintenanceAssetId').value);
+            const issue_description = document.getElementById('maintenanceIssue').value.trim();
+            const reported_date = document.getElementById('maintenanceDate').value;
+
+            if (!asset_id) { showToast('اختر الجهاز أولاً', 'warning'); return; }
+            if (!issue_description) { showToast('اكتب وصف العطل', 'warning'); return; }
+
+            showLoading();
+            try {
+                await api.post('maintenance', { asset_id, issue_description, reported_date });
+                showToast(`✅ تم تسجيل العطل`, 'info');
+                closeModal('maintenanceModal');
+                await refreshData();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function openFixModal(ticketId) {
+            document.getElementById('fixTicketId').value = ticketId;
+            document.getElementById('fixCost').value = '0';
+            document.getElementById('fixNotes').value = '';
+            openModal('fixCostModal');
+        }
+
+        async function confirmFix() {
+            const ticketId = document.getElementById('fixTicketId').value;
+            const cost = parseFloat(document.getElementById('fixCost').value) || 0;
+            const fix_notes = document.getElementById('fixNotes').value.trim();
+
+            showLoading();
+            try {
+                await api.patch(`maintenance/${ticketId}/fix`, { cost, fix_notes });
+                showToast(`✅ تم إتمام الصيانة بنجاح`);
+                closeModal('fixCostModal');
+                await refreshData();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function confirmDeleteMaintenance(id) {
+            showConfirm('حذف سجل الصيانة', 'هل تريد حذف هذا السجل نهائياً؟', async () => {
+                showLoading();
+                try {
+                    await api.delete(`maintenance/${id}`);
+                    showToast('تم حذف سجل الصيانة', 'warning');
+                    await refreshData();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+        }
+
+        // ============================================================
+        // Events
+        // ============================================================
+        window.addEventListener('load', () => {
+            checkSession();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['assetModal', 'servantModal', 'loanModal', 'maintenanceModal', 'fixCostModal', 'confirmDialog'].forEach(id => closeModal(id));
+            }
+        });
+    </script>
+
+</body>
+
+</html>
